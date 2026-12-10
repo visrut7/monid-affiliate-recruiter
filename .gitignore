@@ -1,0 +1,6 @@
+.env
+node_modules/
+out/
+.monid-cache/
+.claude/
+.DS_Store

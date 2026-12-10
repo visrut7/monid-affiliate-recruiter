@@ -1,0 +1,14 @@
+{
+  "name": "monid-affiliate-recruiter",
+  "version": "0.1.0",
+  "description": "An agent recipe that finds, vets and drafts outreach to creators for an affiliate program, using Monid's free social API.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=23.6" },
+  "scripts": {
+    "recruit": "node --env-file-if-exists=.env src/cli.ts",
+    "resolve": "node --env-file-if-exists=.env src/cli.ts --resolve-only",
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}
