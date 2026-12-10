@@ -16,13 +16,15 @@ export type RecruitOptions = {
 export type RecruitResult = {
   ranked: Scored[];
   reddit: RedditPost[];
-  calls: number;
+  calls: number;      // Monid runs this recipe needed
+  liveCalls: number;  // of those, sent live (the rest came from saved responses)
   errors: string[];
 };
 
 export async function recruit(monid: Monid, eps: Resolved, o: RecruitOptions): Promise<RecruitResult> {
   const errors: string[] = [];
   const startCalls = monid.callCount;
+  const startRequested = monid.requestedCount;
   const budgetLeft = () => o.maxCalls - (monid.callCount - startCalls);
 
   async function call(key: EndpointKey, intent: Record<string, unknown>): Promise<unknown | undefined> {
@@ -102,7 +104,7 @@ export async function recruit(monid: Monid, eps: Resolved, o: RecruitOptions): P
   }
 
   const ranked = toEnrich.map(scoreCandidate).sort((a, b) => b.score - a.score);
-  return { ranked, reddit: reddit.sort((a, b) => (b.score ?? 0) - (a.score ?? 0)), calls: monid.callCount - startCalls, errors };
+  return { ranked, reddit: reddit.sort((a, b) => (b.score ?? 0) - (a.score ?? 0)), calls: monid.requestedCount - startRequested, liveCalls: monid.callCount - startCalls, errors };
 }
 
 /**

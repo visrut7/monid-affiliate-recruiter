@@ -44,7 +44,8 @@ export class MonidError extends Error {
 
 export function createClient(opts: ClientOptions) {
   const runsDir = join(opts.cacheDir, "runs");
-  let calls = 0;
+  let calls = 0;      // live runs sent to Monid (what the free quota counts)
+  let requested = 0;  // every run the recipe made, including ones answered from saved responses
 
   async function api(method: string, path: string, body?: unknown): Promise<{ status: number; data: any }> {
     if (!opts.apiKey) throw new MonidError("MONID_API_KEY is not set (see .env.example)", 401);
@@ -84,6 +85,7 @@ export function createClient(opts: ClientOptions) {
 
   return {
     get callCount() { return calls; },
+    get requestedCount() { return requested; },
 
     discover(query: string, limit = 20): Promise<any[]> {
       return cached("discover", { query, limit }, async () =>
@@ -97,6 +99,7 @@ export function createClient(opts: ClientOptions) {
 
     /** Runs an endpoint and returns its `output`, polling async runs to completion. */
     run(provider: string, endpoint: string, input: Record<string, unknown>): Promise<unknown> {
+      requested++;
       return cached("run", { provider, endpoint, input }, async () => {
         calls++;
         let { status, data } = await api("POST", "/v1/run", { provider, endpoint, input });

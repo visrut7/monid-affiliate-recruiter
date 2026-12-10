@@ -67,7 +67,9 @@ await writeFile(join(outDir, "outreach.md"), outreachMarkdown(result.ranked.slic
 await writeFile(join(outDir, "candidates.csv"), csv(result.ranked));
 await writeFile(join(outDir, "candidates.json"), JSON.stringify(result.ranked.map((c) => ({ ...c, foundVia: [...c.foundVia] })), null, 2));
 
-log(`\nDone: ${result.ranked.length} creators vetted with ${result.calls} Monid calls, ${result.errors.length} errors.`);
+const replayed = result.calls - result.liveCalls;
+log(`\nDone: ${result.ranked.length} creators vetted with ${result.calls} Monid calls ($0, free tier), ${result.errors.length} errors.`);
+if (replayed) log(`(${replayed} of those calls were answered from saved responses, so this run used ${result.liveCalls} of your quota.)`);
 log(`Report:   ${join(outDir, "report.md")}`);
 log(`Outreach: ${join(outDir, "outreach.md")}`);
 for (const [i, c] of result.ranked.slice(0, Math.min(top, 5)).entries()) {
